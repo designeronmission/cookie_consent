@@ -1,0 +1,1107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GDPR-Compliant Cookie Consent</title>
+    <style>
+        :root {
+            --primary-color: #4361ee;
+            --secondary-color: #3a0ca3;
+            --success-color: #4cc9f0;
+            --danger-color: #f72585;
+            --warning-color: #f8961e;
+            --light-color: #f8f9fa;
+            --dark-color: #212529;
+            --gray-color: #6c757d;
+            --border-radius: 8px;
+            --box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 2rem;
+            color: var(--dark-color);
+        }
+
+        .container {
+            max-width: 1000px;
+            width: 100%;
+            background-color: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        h1 {
+            color: var(--secondary-color);
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+
+        h2 {
+            color: var(--primary-color);
+            margin: 1.5rem 0 1rem 0;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 0.5rem;
+        }
+
+        h3 {
+            color: var(--secondary-color);
+            margin: 1rem 0;
+        }
+
+        p {
+            line-height: 1.6;
+            margin-bottom: 1rem;
+        }
+
+        ul {
+            margin-left: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        li {
+            margin-bottom: 0.5rem;
+            line-height: 1.5;
+        }
+
+        .demo-content {
+            background-color: var(--light-color);
+            padding: 1.5rem;
+            border-radius: var(--border-radius);
+            margin: 1.5rem 0;
+        }
+
+        .status-panel {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin: 1.5rem 0;
+        }
+
+        .status-card {
+            background: white;
+            border-left: 4px solid var(--primary-color);
+            padding: 1rem;
+            border-radius: var(--border-radius);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+
+        .status-card h3 {
+            font-size: 1rem;
+            margin-bottom: 0.5rem;
+            color: var(--gray-color);
+        }
+
+        .status-card p {
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin: 0;
+            color: var(--dark-color);
+        }
+
+        .status-card.true {
+            border-left-color: var(--success-color);
+        }
+
+        .status-card.false {
+            border-left-color: var(--danger-color);
+        }
+
+        .status-card.essential {
+            border-left-color: var(--warning-color);
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 0.7rem 1.5rem;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: var(--transition);
+            text-decoration: none;
+            margin: 0.25rem;
+        }
+
+        .btn:hover {
+            background-color: var(--secondary-color);
+            transform: translateY(-2px);
+        }
+
+        .btn-success {
+            background-color: var(--success-color);
+        }
+
+        .btn-danger {
+            background-color: var(--danger-color);
+        }
+
+        .btn-warning {
+            background-color: var(--warning-color);
+        }
+
+        .btn-outline {
+            background-color: transparent;
+            border: 2px solid var(--primary-color);
+            color: var(--primary-color);
+        }
+
+        .btn-outline:hover {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        /* Consent Container Styles */
+        #consent-container {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.1);
+            z-index: 1000;
+            padding: 1.5rem;
+            transform: translateY(100%);
+            transition: transform 0.5s ease;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        #consent-container.show {
+            transform: translateY(0);
+        }
+
+        .consent-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .consent-header h3 {
+            color: var(--secondary-color);
+            margin: 0;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--gray-color);
+        }
+
+        .progress-container {
+            margin-bottom: 1.5rem;
+        }
+
+        .progress-bar {
+            height: 6px;
+            background-color: #e9ecef;
+            border-radius: 3px;
+            overflow: hidden;
+            margin-bottom: 0.5rem;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background-color: var(--primary-color);
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+
+        .progress-text {
+            font-size: 0.9rem;
+            color: var(--gray-color);
+            text-align: center;
+        }
+
+        .consent-panel {
+            display: none;
+        }
+
+        .consent-panel.active {
+            display: block;
+        }
+
+        .cookie-categories {
+            margin: 1.5rem 0;
+        }
+
+        .cookie-category {
+            border: 1px solid #e0e0e0;
+            border-radius: var(--border-radius);
+            margin-bottom: 1rem;
+            overflow: hidden;
+        }
+
+        .category-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem;
+            background-color: #f8f9fa;
+            cursor: pointer;
+        }
+
+        .category-header h4 {
+            margin: 0;
+            display: flex;
+            align-items: center;
+        }
+
+        .category-icon {
+            margin-right: 0.5rem;
+            font-size: 1.2rem;
+        }
+
+        .category-content {
+            padding: 1rem;
+            background-color: white;
+            display: none;
+        }
+
+        .category-content.active {
+            display: block;
+        }
+
+        .category-description {
+            margin-bottom: 1rem;
+            font-size: 0.9rem;
+            color: var(--gray-color);
+        }
+
+        .cookie-list {
+            font-size: 0.85rem;
+            margin-top: 1rem;
+        }
+
+        .cookie-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .cookie-name {
+            font-weight: bold;
+        }
+
+        .cookie-duration {
+            color: var(--gray-color);
+        }
+
+        .toggle-container {
+            display: flex;
+            align-items: center;
+            margin-top: 1rem;
+        }
+
+        .toggle-label {
+            margin-right: 1rem;
+            font-weight: 600;
+        }
+
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 24px;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: var(--transition);
+            border-radius: 24px;
+        }
+
+        .toggle-slider:before {
+            position: absolute;
+            content: "";
+            height: 16px;
+            width: 16px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: var(--transition);
+            border-radius: 50%;
+        }
+
+        input:checked + .toggle-slider {
+            background-color: var(--success-color);
+        }
+
+        input:checked + .toggle-slider:before {
+            transform: translateX(26px);
+        }
+
+        input:disabled + .toggle-slider {
+            background-color: var(--warning-color);
+            cursor: not-allowed;
+        }
+
+        .consent-actions {
+            display: flex;
+            justify-content: space-between;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .legal-links {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1rem;
+            font-size: 0.9rem;
+        }
+
+        .legal-links a {
+            color: var(--primary-color);
+            text-decoration: none;
+        }
+
+        .legal-links a:hover {
+            text-decoration: underline;
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background-color: white;
+            border-radius: var(--border-radius);
+            width: 90%;
+            max-width: 600px;
+            max-height: 80vh;
+            overflow-y: auto;
+            padding: 2rem;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .modal-header h3 {
+            color: var(--secondary-color);
+            margin: 0;
+        }
+
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        footer {
+            margin-top: auto;
+            text-align: center;
+            padding: 1rem;
+            color: var(--gray-color);
+            font-size: 0.9rem;
+        }
+
+        footer a {
+            color: var(--primary-color);
+            text-decoration: none;
+        }
+
+        footer a:hover {
+            text-decoration: underline;
+        }
+
+        .compliance-info {
+            background-color: #e8f4fd;
+            border-left: 4px solid var(--primary-color);
+            padding: 1rem;
+            margin: 1.5rem 0;
+            border-radius: var(--border-radius);
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 1.5rem;
+            }
+            
+            .consent-actions {
+                flex-direction: column;
+            }
+            
+            .btn {
+                width: 100%;
+                margin: 0.25rem 0;
+            }
+            
+            .legal-links {
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>GDPR-Compliant Cookie Consent Implementation</h1>
+        <p>This implementation follows legal requirements for cookie consent under GDPR, ePrivacy Directive, and other privacy regulations.</p>
+        
+        <div class="compliance-info">
+            <h3>Legal Compliance Features</h3>
+            <ul>
+                <li><strong>Explicit Consent:</strong> No pre-checked boxes for non-essential cookies</li>
+                <li><strong>Granular Control:</strong> Users can select specific cookie categories</li>
+                <li><strong>Easy Withdrawal:</strong> Consent can be changed or revoked anytime</li>
+                <li><strong>Transparency:</strong> Clear information about each cookie's purpose</li>
+                <li><strong>Essential-Only Default:</strong> Minimal tracking until consent is given</li>
+            </ul>
+        </div>
+        
+        <div class="demo-content">
+            <h2>Current Consent Status</h2>
+            <div class="status-panel">
+                <div class="status-card essential" id="essential-status">
+                    <h3>Essential Cookies</h3>
+                    <p>Always Active</p>
+                </div>
+                <div class="status-card" id="analytics-status">
+                    <h3>Analytics Cookies</h3>
+                    <p>Loading...</p>
+                </div>
+                <div class="status-card" id="marketing-status">
+                    <h3>Marketing Cookies</h3>
+                    <p>Loading...</p>
+                </div>
+                <div class="status-card" id="preferences-status">
+                    <h3>Preference Cookies</h3>
+                    <p>Loading...</p>
+                </div>
+            </div>
+            
+            <div class="demo-actions">
+                <button id="show-consent-btn" class="btn">Show Consent Dialog</button>
+                <button id="reset-consent-btn" class="btn btn-outline">Reset Consent</button>
+                <button id="withdraw-consent-btn" class="btn btn-danger">Withdraw Consent</button>
+            </div>
+            
+            <h3>Simulated Tracking</h3>
+            <p>Based on your consent preferences, the following tracking would be active:</p>
+            <ul id="tracking-status">
+                <li>Essential cookies: Always active</li>
+                <li>Analytics tracking: Inactive</li>
+                <li>Marketing pixels: Inactive</li>
+                <li>Preference storage: Inactive</li>
+            </ul>
+        </div>
+        
+        <h2>Technical Implementation</h2>
+        <p>This solution demonstrates proper cookie consent management:</p>
+        <ul>
+            <li><strong>Consent Storage:</strong> Preferences stored in localStorage with timestamp</li>
+            <li><strong>Conditional Loading:</strong> Scripts only load with user consent</li>
+            <li><strong>Cookie Categorization:</strong> Essential, Analytics, Marketing, Preferences</li>
+            <li><strong>Server-Side Ready:</strong> Consent data structure for backend processing</li>
+            <li><strong>Audit Trail:</strong> Consent decisions logged with timestamps</li>
+        </ul>
+    </div>
+
+    <!-- Consent Container -->
+    <div id="consent-container">
+        <div class="consent-header">
+            <h3>Cookie Preferences</h3>
+            <button id="close-all-btn" class="close-btn">&times;</button>
+        </div>
+        
+        <div class="progress-container">
+            <div class="progress-bar">
+                <div id="consent-progress" class="progress-fill"></div>
+            </div>
+            <div id="progress-text" class="progress-text">Step 1 of 2</div>
+        </div>
+        
+        <!-- Disclaimer Panel -->
+        <div id="disclaimer-panel" class="consent-panel">
+            <h3>We Value Your Privacy</h3>
+            <p>We use cookies and similar technologies to help personalize content, tailor and measure ads, and provide a better experience. By clicking accept, you agree to this use as outlined in our <a href="#" id="privacy-policy-link">Privacy Policy</a>.</p>
+            <p>You can change your preferences at any time by clicking "Cookie Preferences" in the footer.</p>
+            <div class="consent-actions">
+                <button id="disclaimer-ok-btn" class="btn">Customize Preferences</button>
+            </div>
+            
+            <div class="legal-links">
+                <a href="#" id="cookie-policy-link">Cookie Policy</a>
+                <a href="#" id="privacy-policy-link2">Privacy Policy</a>
+                <a href="#" id="terms-link">Terms of Service</a>
+            </div>
+        </div>
+        
+        <!-- Cookie Panel -->
+        <div id="cookie-panel" class="consent-panel">
+            <h3>Manage Your Cookie Preferences</h3>
+            <p>Select your preferred cookie settings below. You can change these settings at any time.</p>
+            
+            <div class="cookie-categories">
+                <!-- Essential Cookies -->
+                <div class="cookie-category">
+                    <div class="category-header">
+                        <h4><span class="category-icon">🔒</span> Essential Cookies</h4>
+                        <span class="category-status">Always Active</span>
+                    </div>
+                    <div class="category-content">
+                        <p class="category-description">These cookies are necessary for the website to function and cannot be switched off. They are usually only set in response to actions made by you such as setting your privacy preferences, logging in or filling in forms.</p>
+                        <div class="toggle-container">
+                            <span class="toggle-label">Required</span>
+                            <label class="toggle-switch">
+                                <input type="checkbox" checked disabled>
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                        <div class="cookie-list">
+                            <div class="cookie-item">
+                                <span class="cookie-name">session_id</span>
+                                <span class="cookie-duration">Session</span>
+                            </div>
+                            <div class="cookie-item">
+                                <span class="cookie-name">csrf_token</span>
+                                <span class="cookie-duration">Session</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Analytics Cookies -->
+                <div class="cookie-category">
+                    <div class="category-header" id="analytics-header">
+                        <h4><span class="category-icon">📊</span> Analytics Cookies</h4>
+                        <span class="category-status">Inactive</span>
+                    </div>
+                    <div class="category-content">
+                        <p class="category-description">These cookies allow us to count visits and traffic sources so we can measure and improve the performance of our site. They help us to know which pages are the most and least popular and see how visitors move around the site.</p>
+                        <div class="toggle-container">
+                            <span class="toggle-label">Allow Analytics Cookies</span>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="analytics-cookies">
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                        <div class="cookie-list">
+                            <div class="cookie-item">
+                                <span class="cookie-name">_ga</span>
+                                <span class="cookie-duration">2 years</span>
+                            </div>
+                            <div class="cookie-item">
+                                <span class="cookie-name">_gid</span>
+                                <span class="cookie-duration">24 hours</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Marketing Cookies -->
+                <div class="cookie-category">
+                    <div class="category-header" id="marketing-header">
+                        <h4><span class="category-icon">📢</span> Marketing Cookies</h4>
+                        <span class="category-status">Inactive</span>
+                    </div>
+                    <div class="category-content">
+                        <p class="category-description">These cookies may be set through our site by our advertising partners. They may be used by those companies to build a profile of your interests and show you relevant ads on other sites.</p>
+                        <div class="toggle-container">
+                            <span class="toggle-label">Allow Marketing Cookies</span>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="marketing-cookies">
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                        <div class="cookie-list">
+                            <div class="cookie-item">
+                                <span class="cookie-name">_fbp</span>
+                                <span class="cookie-duration">3 months</span>
+                            </div>
+                            <div class="cookie-item">
+                                <span class="cookie-name">NID</span>
+                                <span class="cookie-duration">6 months</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Preference Cookies -->
+                <div class="cookie-category">
+                    <div class="category-header" id="preferences-header">
+                        <h4><span class="category-icon">⚙️</span> Preference Cookies</h4>
+                        <span class="category-status">Inactive</span>
+                    </div>
+                    <div class="category-content">
+                        <p class="category-description">These cookies enable the website to provide enhanced functionality and personalization. They may be set by us or by third party providers whose services we have added to our pages.</p>
+                        <div class="toggle-container">
+                            <span class="toggle-label">Allow Preference Cookies</span>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="preferences-cookies">
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                        <div class="cookie-list">
+                            <div class="cookie-item">
+                                <span class="cookie-name">language</span>
+                                <span class="cookie-duration">1 year</span>
+                            </div>
+                            <div class="cookie-item">
+                                <span class="cookie-name">theme</span>
+                                <span class="cookie-duration">1 year</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="consent-actions">
+                <button id="reject-cookies-btn" class="btn btn-outline">Reject All</button>
+                <button id="save-options-btn" class="btn">Save Preferences</button>
+                <button id="accept-cookies-btn" class="btn btn-success">Accept All</button>
+            </div>
+            
+            <div class="legal-links">
+                <a href="#" id="cookie-policy-link2">Cookie Policy</a>
+                <a href="#" id="privacy-policy-link3">Privacy Policy</a>
+                <a href="#" id="terms-link2">Terms of Service</a>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Policy Modal -->
+    <div id="policy-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="policy-modal-title">Privacy Policy</h3>
+                <button id="close-policy-modal" class="close-btn">&times;</button>
+            </div>
+            <div id="policy-modal-content">
+                <!-- Content will be loaded here -->
+            </div>
+            <div class="modal-actions">
+                <button id="close-policy-btn" class="btn">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>GDPR-Compliant Cookie Consent Implementation | <a href="#" id="update-preferences-link">Update Preferences</a></p>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // DOM Elements
+            const consentContainer = document.getElementById('consent-container');
+            const progressBar = document.getElementById('consent-progress');
+            const progressText = document.getElementById('progress-text');
+            const disclaimerPanel = document.getElementById('disclaimer-panel');
+            const cookiePanel = document.getElementById('cookie-panel');
+            const showConsentBtn = document.getElementById('show-consent-btn');
+            const resetConsentBtn = document.getElementById('reset-consent-btn');
+            const withdrawConsentBtn = document.getElementById('withdraw-consent-btn');
+            const statusCards = {
+                analytics: document.getElementById('analytics-status'),
+                marketing: document.getElementById('marketing-status'),
+                preferences: document.getElementById('preferences-status')
+            };
+            const trackingStatus = document.getElementById('tracking-status');
+
+            // Cookie category headers for toggling
+            const categoryHeaders = document.querySelectorAll('.category-header');
+            
+            // Initialize the page
+            function initializePage() {
+                updateStatusDisplay();
+                loadTrackingScripts();
+                
+                // Check if user has already given consent
+                const consentData = getConsentData();
+                
+                // If consent already given, don't show the consent container initially
+                if (consentData && consentData.consentGiven) {
+                    consentContainer.classList.remove('show');
+                } else {
+                    // Show the consent container after a delay
+                    setTimeout(() => {
+                        consentContainer.classList.add('show');
+                    }, 1000);
+                    
+                    // If disclaimer already accepted, show cookie panel directly
+                    if (localStorage.getItem('eggvyDisclaimerAccepted')) {
+                        disclaimerPanel.classList.remove('active');
+                        cookiePanel.classList.add('active');
+                        updateProgress(2);
+                    } else {
+                        disclaimerPanel.classList.add('active');
+                        updateProgress(1);
+                    }
+                }
+                
+                // Set up category toggles
+                categoryHeaders.forEach(header => {
+                    header.addEventListener('click', function() {
+                        const content = this.nextElementSibling;
+                        content.classList.toggle('active');
+                    });
+                });
+            }
+
+            // Get consent data from localStorage
+            function getConsentData() {
+                const data = localStorage.getItem('eggvyConsentData');
+                return data ? JSON.parse(data) : null;
+            }
+
+            // Save consent data to localStorage
+            function saveConsentData(consentPreferences) {
+                const consentData = {
+                    ...consentPreferences,
+                    timestamp: new Date().toISOString(),
+                    consentGiven: true,
+                    version: '1.0'
+                };
+                
+                localStorage.setItem('eggvyConsentData', JSON.stringify(consentData));
+                
+                // Also store individual values for backward compatibility
+                localStorage.setItem('eggvyDisclaimerAccepted', 'true');
+                localStorage.setItem('eggvyCookiesAccepted', 'true');
+                localStorage.setItem('eggvyAnalyticsCookies', consentPreferences.analytics.toString());
+                localStorage.setItem('eggvyMarketingCookies', consentPreferences.marketing.toString());
+                localStorage.setItem('eggvyPreferencesCookies', consentPreferences.preferences.toString());
+            }
+
+            // Update progress
+            function updateProgress(step) {
+                const percentage = (step / 2) * 100;
+                progressBar.style.width = `${percentage}%`;
+                progressText.textContent = `Step ${step} of 2`;
+            }
+            
+            // Update status display
+            function updateStatusDisplay() {
+                const consentData = getConsentData();
+                
+                if (consentData) {
+                    statusCards.analytics.querySelector('p').textContent = consentData.analytics ? 'Enabled' : 'Disabled';
+                    statusCards.analytics.className = `status-card ${consentData.analytics ? 'true' : 'false'}`;
+                    
+                    statusCards.marketing.querySelector('p').textContent = consentData.marketing ? 'Enabled' : 'Disabled';
+                    statusCards.marketing.className = `status-card ${consentData.marketing ? 'true' : 'false'}`;
+                    
+                    statusCards.preferences.querySelector('p').textContent = consentData.preferences ? 'Enabled' : 'Disabled';
+                    statusCards.preferences.className = `status-card ${consentData.preferences ? 'true' : 'false'}`;
+                } else {
+                    statusCards.analytics.querySelector('p').textContent = 'Disabled';
+                    statusCards.analytics.className = 'status-card false';
+                    
+                    statusCards.marketing.querySelector('p').textContent = 'Disabled';
+                    statusCards.marketing.className = 'status-card false';
+                    
+                    statusCards.preferences.querySelector('p').textContent = 'Disabled';
+                    statusCards.preferences.className = 'status-card false';
+                }
+            }
+            
+            // Load tracking scripts based on consent
+            function loadTrackingScripts() {
+                const consentData = getConsentData();
+                const trackingItems = trackingStatus.querySelectorAll('li');
+                
+                // Reset tracking display
+                trackingItems[0].innerHTML = 'Essential cookies: <strong>Always active</strong>';
+                trackingItems[1].innerHTML = 'Analytics tracking: <strong>Inactive</strong>';
+                trackingItems[2].innerHTML = 'Marketing pixels: <strong>Inactive</strong>';
+                trackingItems[3].innerHTML = 'Preference storage: <strong>Inactive</strong>';
+                
+                if (consentData) {
+                    // Simulate loading analytics if consented
+                    if (consentData.analytics) {
+                        trackingItems[1].innerHTML = 'Analytics tracking: <strong style="color: green;">Active</strong>';
+                        console.log('Analytics tracking loaded');
+                    }
+                    
+                    // Simulate loading marketing if consented
+                    if (consentData.marketing) {
+                        trackingItems[2].innerHTML = 'Marketing pixels: <strong style="color: green;">Active</strong>';
+                        console.log('Marketing pixels loaded');
+                    }
+                    
+                    // Simulate loading preferences if consented
+                    if (consentData.preferences) {
+                        trackingItems[3].innerHTML = 'Preference storage: <strong style="color: green;">Active</strong>';
+                        console.log('Preference storage loaded');
+                    }
+                }
+            }
+            
+            // Function to close consent container
+            function closeConsentContainer() {
+                consentContainer.classList.remove('show');
+                updateStatusDisplay();
+                loadTrackingScripts();
+            }
+            
+            // Function to open consent container for preferences update
+            function openPreferencesUpdate() {
+                // Always show the cookie panel when updating preferences
+                disclaimerPanel.classList.remove('active');
+                cookiePanel.classList.add('active');
+                updateProgress(2);
+                
+                // Load current preferences
+                const consentData = getConsentData();
+                if (consentData) {
+                    document.getElementById('analytics-cookies').checked = consentData.analytics;
+                    document.getElementById('marketing-cookies').checked = consentData.marketing;
+                    document.getElementById('preferences-cookies').checked = consentData.preferences;
+                    
+                    // Update category status labels
+                    document.querySelector('#analytics-header .category-status').textContent = 
+                        consentData.analytics ? 'Active' : 'Inactive';
+                    document.querySelector('#marketing-header .category-status').textContent = 
+                        consentData.marketing ? 'Active' : 'Inactive';
+                    document.querySelector('#preferences-header .category-status').textContent = 
+                        consentData.preferences ? 'Active' : 'Inactive';
+                }
+                
+                // Show the consent container
+                consentContainer.classList.add('show');
+            }
+            
+            // Show consent dialog
+            showConsentBtn.addEventListener('click', function() {
+                openPreferencesUpdate();
+            });
+            
+            // Reset consent
+            resetConsentBtn.addEventListener('click', function() {
+                localStorage.removeItem('eggvyConsentData');
+                localStorage.removeItem('eggvyDisclaimerAccepted');
+                localStorage.removeItem('eggvyCookiesAccepted');
+                localStorage.removeItem('eggvyAnalyticsCookies');
+                localStorage.removeItem('eggvyMarketingCookies');
+                localStorage.removeItem('eggvyPreferencesCookies');
+                
+                updateStatusDisplay();
+                loadTrackingScripts();
+                alert('All consent preferences have been reset. The consent dialog will appear on next page load.');
+            });
+            
+            // Withdraw consent
+            withdrawConsentBtn.addEventListener('click', function() {
+                // Set all non-essential cookies to false
+                saveConsentData({
+                    essential: true,
+                    analytics: false,
+                    marketing: false,
+                    preferences: false
+                });
+                
+                updateStatusDisplay();
+                loadTrackingScripts();
+                alert('Your consent has been withdrawn. Non-essential tracking has been disabled.');
+            });
+            
+            // Close button functionality
+            document.getElementById('close-all-btn').addEventListener('click', function() {
+                closeConsentContainer();
+            });
+            
+            // Disclaimer OK button
+            document.getElementById('disclaimer-ok-btn').addEventListener('click', function() {
+                // Store acceptance in localStorage
+                localStorage.setItem('eggvyDisclaimerAccepted', 'true');
+                
+                // Hide disclaimer and show cookie panel
+                disclaimerPanel.classList.remove('active');
+                cookiePanel.classList.add('active');
+                updateProgress(2);
+            });
+            
+            // Cookie Accept All button
+            document.getElementById('accept-cookies-btn').addEventListener('click', function() {
+                // Store cookie acceptance in localStorage
+                saveConsentData({
+                    essential: true,
+                    analytics: true,
+                    marketing: true,
+                    preferences: true
+                });
+                
+                // Close the consent container
+                closeConsentContainer();
+            });
+            
+            // Cookie Reject All button
+            document.getElementById('reject-cookies-btn').addEventListener('click', function() {
+                // Store cookie rejection in localStorage
+                saveConsentData({
+                    essential: true,
+                    analytics: false,
+                    marketing: false,
+                    preferences: false
+                });
+                
+                // Close the consent container
+                closeConsentContainer();
+            });
+            
+            // Save cookie options
+            document.getElementById('save-options-btn').addEventListener('click', function() {
+                const analyticsChecked = document.getElementById('analytics-cookies').checked;
+                const marketingChecked = document.getElementById('marketing-cookies').checked;
+                const preferencesChecked = document.getElementById('preferences-cookies').checked;
+                
+                // Store preferences in localStorage
+                saveConsentData({
+                    essential: true,
+                    analytics: analyticsChecked,
+                    marketing: marketingChecked,
+                    preferences: preferencesChecked
+                });
+                
+                // Close the consent container
+                closeConsentContainer();
+            });
+            
+            // Update preferences link in footer
+            document.getElementById('update-preferences-link').addEventListener('click', function(e) {
+                e.preventDefault();
+                openPreferencesUpdate();
+            });
+            
+            // Policy links
+            document.querySelectorAll('[id*="privacy-policy"], [id*="cookie-policy"], [id*="terms"]').forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const policyType = this.id.includes('privacy') ? 'privacy' : 
+                                      this.id.includes('cookie') ? 'cookie' : 'terms';
+                    showPolicyModal(policyType);
+                });
+            });
+            
+            // Close policy modal
+            document.getElementById('close-policy-modal').addEventListener('click', function() {
+                document.getElementById('policy-modal').classList.remove('active');
+            });
+            
+            document.getElementById('close-policy-btn').addEventListener('click', function() {
+                document.getElementById('policy-modal').classList.remove('active');
+            });
+            
+            // Show policy modal
+            function showPolicyModal(policyType) {
+                const modal = document.getElementById('policy-modal');
+                const title = document.getElementById('policy-modal-title');
+                const content = document.getElementById('policy-modal-content');
+                
+                if (policyType === 'privacy') {
+                    title.textContent = 'Privacy Policy';
+                    content.innerHTML = `
+                        <h4>Data Collection and Use</h4>
+                        <p>We collect information that you provide directly to us, such as when you create an account, update your profile, or contact us for support.</p>
+                        
+                        <h4>Information Sharing</h4>
+                        <p>We do not sell your personal information. We may share your information with service providers who perform services on our behalf.</p>
+                        
+                        <h4>Your Rights</h4>
+                        <p>You have the right to access, correct, or delete your personal data. You can also object to or restrict certain processing activities.</p>
+                    `;
+                } else if (policyType === 'cookie') {
+                    title.textContent = 'Cookie Policy';
+                    content.innerHTML = `
+                        <h4>What Are Cookies</h4>
+                        <p>Cookies are small text files stored on your device when you visit our website.</p>
+                        
+                        <h4>How We Use Cookies</h4>
+                        <p>We use cookies to provide basic functionality, analyze site usage, and deliver personalized content and ads.</p>
+                        
+                        <h4>Managing Cookies</h4>
+                        <p>You can control cookies through your browser settings and our consent management tool.</p>
+                    `;
+                } else {
+                    title.textContent = 'Terms of Service';
+                    content.innerHTML = `
+                        <h4>Acceptance of Terms</h4>
+                        <p>By accessing and using this website, you accept and agree to be bound by these Terms of Service.</p>
+                        
+                        <h4>User Responsibilities</h4>
+                        <p>You agree to use this website only for lawful purposes and in a way that does not infringe the rights of others.</p>
+                        
+                        <h4>Limitation of Liability</h4>
+                        <p>We are not liable for any damages arising from your use of this website or any content therein.</p>
+                    `;
+                }
+                
+                modal.classList.add('active');
+            }
+            
+            // Real-time toggle updates
+            document.getElementById('analytics-cookies').addEventListener('change', function() {
+                document.querySelector('#analytics-header .category-status').textContent = 
+                    this.checked ? 'Active' : 'Inactive';
+            });
+            
+            document.getElementById('marketing-cookies').addEventListener('change', function() {
+                document.querySelector('#marketing-header .category-status').textContent = 
+                    this.checked ? 'Active' : 'Inactive';
+            });
+            
+            document.getElementById('preferences-cookies').addEventListener('change', function() {
+                document.querySelector('#preferences-header .category-status').textContent = 
+                    this.checked ? 'Active' : 'Inactive';
+            });
+            
+            // Initialize the page
+            initializePage();
+        });
+    </script>
+</body>
+</html>

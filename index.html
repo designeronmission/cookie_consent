@@ -1,0 +1,1158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cookie Consent with Data Display</title>
+    <style>
+        :root {
+            --primary-color: #4361ee;
+            --secondary-color: #3a0ca3;
+            --success-color: #4cc9f0;
+            --danger-color: #f72585;
+            --warning-color: #f8961e;
+            --light-color: #f8f9fa;
+            --dark-color: #212529;
+            --gray-color: #6c757d;
+            --border-radius: 8px;
+            --box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 2rem;
+            color: var(--dark-color);
+        }
+
+        .container {
+            max-width: 1000px;
+            width: 100%;
+            background-color: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        h1 {
+            color: var(--secondary-color);
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+
+        h2 {
+            color: var(--primary-color);
+            margin: 1.5rem 0 1rem 0;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 0.5rem;
+        }
+
+        h3 {
+            color: var(--secondary-color);
+            margin: 1rem 0;
+        }
+
+        p {
+            line-height: 1.6;
+            margin-bottom: 1rem;
+        }
+
+        ul {
+            margin-left: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        li {
+            margin-bottom: 0.5rem;
+            line-height: 1.5;
+        }
+
+        .demo-content {
+            background-color: var(--light-color);
+            padding: 1.5rem;
+            border-radius: var(--border-radius);
+            margin: 1.5rem 0;
+        }
+
+        .status-panel {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin: 1.5rem 0;
+        }
+
+        .status-card {
+            background: white;
+            border-left: 4px solid var(--primary-color);
+            padding: 1rem;
+            border-radius: var(--border-radius);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+
+        .status-card h3 {
+            font-size: 1rem;
+            margin-bottom: 0.5rem;
+            color: var(--gray-color);
+        }
+
+        .status-card p {
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin: 0;
+            color: var(--dark-color);
+        }
+
+        .status-card.true {
+            border-left-color: var(--success-color);
+        }
+
+        .status-card.false {
+            border-left-color: var(--danger-color);
+        }
+
+        .status-card.essential {
+            border-left-color: var(--warning-color);
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 0.7rem 1.5rem;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: var(--transition);
+            text-decoration: none;
+            margin: 0.25rem;
+        }
+
+        .btn:hover {
+            background-color: var(--secondary-color);
+            transform: translateY(-2px);
+        }
+
+        .btn-success {
+            background-color: var(--success-color);
+        }
+
+        .btn-danger {
+            background-color: var(--danger-color);
+        }
+
+        .btn-warning {
+            background-color: var(--warning-color);
+        }
+
+        .btn-outline {
+            background-color: transparent;
+            border: 2px solid var(--primary-color);
+            color: var(--primary-color);
+        }
+
+        .btn-outline:hover {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        /* Consent Container Styles */
+        #consent-container {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.1);
+            z-index: 1000;
+            padding: 1.5rem;
+            transform: translateY(100%);
+            transition: transform 0.5s ease;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        #consent-container.show {
+            transform: translateY(0);
+        }
+
+        .consent-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .consent-header h3 {
+            color: var(--secondary-color);
+            margin: 0;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--gray-color);
+        }
+
+        .progress-container {
+            margin-bottom: 1.5rem;
+        }
+
+        .progress-bar {
+            height: 6px;
+            background-color: #e9ecef;
+            border-radius: 3px;
+            overflow: hidden;
+            margin-bottom: 0.5rem;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background-color: var(--primary-color);
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+
+        .progress-text {
+            font-size: 0.9rem;
+            color: var(--gray-color);
+            text-align: center;
+        }
+
+        .consent-panel {
+            display: none;
+        }
+
+        .consent-panel.active {
+            display: block;
+        }
+
+        .cookie-categories {
+            margin: 1.5rem 0;
+        }
+
+        .cookie-category {
+            border: 1px solid #e0e0e0;
+            border-radius: var(--border-radius);
+            margin-bottom: 1rem;
+            overflow: hidden;
+        }
+
+        .category-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem;
+            background-color: #f8f9fa;
+            cursor: pointer;
+        }
+
+        .category-header h4 {
+            margin: 0;
+            display: flex;
+            align-items: center;
+        }
+
+        .category-icon {
+            margin-right: 0.5rem;
+            font-size: 1.2rem;
+        }
+
+        .category-content {
+            padding: 1rem;
+            background-color: white;
+            display: none;
+        }
+
+        .category-content.active {
+            display: block;
+        }
+
+        .category-description {
+            margin-bottom: 1rem;
+            font-size: 0.9rem;
+            color: var(--gray-color);
+        }
+
+        .cookie-list {
+            font-size: 0.85rem;
+            margin-top: 1rem;
+        }
+
+        .cookie-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .cookie-name {
+            font-weight: bold;
+        }
+
+        .cookie-duration {
+            color: var(--gray-color);
+        }
+
+        .toggle-container {
+            display: flex;
+            align-items: center;
+            margin-top: 1rem;
+        }
+
+        .toggle-label {
+            margin-right: 1rem;
+            font-weight: 600;
+        }
+
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 24px;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: var(--transition);
+            border-radius: 24px;
+        }
+
+        .toggle-slider:before {
+            position: absolute;
+            content: "";
+            height: 16px;
+            width: 16px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: var(--transition);
+            border-radius: 50%;
+        }
+
+        input:checked + .toggle-slider {
+            background-color: var(--success-color);
+        }
+
+        input:checked + .toggle-slider:before {
+            transform: translateX(26px);
+        }
+
+        input:disabled + .toggle-slider {
+            background-color: var(--warning-color);
+            cursor: not-allowed;
+        }
+
+        .consent-actions {
+            display: flex;
+            justify-content: space-between;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .legal-links {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1rem;
+            font-size: 0.9rem;
+        }
+
+        .legal-links a {
+            color: var(--primary-color);
+            text-decoration: none;
+        }
+
+        .legal-links a:hover {
+            text-decoration: underline;
+        }
+
+        /* Data Display Section */
+        .data-display {
+            margin-top: 2rem;
+            border-top: 1px solid #eee;
+            padding-top: 1.5rem;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+            font-size: 0.9rem;
+        }
+
+        .data-table th, .data-table td {
+            padding: 0.75rem;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .data-table th {
+            background-color: #f8f9fa;
+            font-weight: 600;
+        }
+
+        .data-table tr:hover {
+            background-color: #f5f5f5;
+        }
+
+        .cookie-value {
+            font-family: monospace;
+            background-color: #f8f9fa;
+            padding: 0.2rem 0.4rem;
+            border-radius: 3px;
+            font-size: 0.8rem;
+        }
+
+        .dev-instructions {
+            background-color: #e8f4fd;
+            border-left: 4px solid var(--primary-color);
+            padding: 1rem;
+            margin: 1.5rem 0;
+            border-radius: var(--border-radius);
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background-color: white;
+            border-radius: var(--border-radius);
+            width: 90%;
+            max-width: 600px;
+            max-height: 80vh;
+            overflow-y: auto;
+            padding: 2rem;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .modal-header h3 {
+            color: var(--secondary-color);
+            margin: 0;
+        }
+
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        footer {
+            margin-top: auto;
+            text-align: center;
+            padding: 1rem;
+            color: var(--gray-color);
+            font-size: 0.9rem;
+        }
+
+        footer a {
+            color: var(--primary-color);
+            text-decoration: none;
+        }
+
+        footer a:hover {
+            text-decoration: underline;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 1.5rem;
+            }
+            
+            .consent-actions {
+                flex-direction: column;
+            }
+            
+            .btn {
+                width: 100%;
+                margin: 0.25rem 0;
+            }
+            
+            .legal-links {
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+            
+            .data-table {
+                font-size: 0.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Cookie Consent with Data Display</h1>
+        <p>This implementation shows how cookie data is stored in the browser after consent is given.</p>
+        
+        <div class="dev-instructions">
+            <h3>Developer Instructions</h3>
+            <p>After saving preferences, open Developer Tools (F12) and check:</p>
+            <ul>
+                <li><strong>Application Tab</strong> → <strong>Storage</strong> → <strong>Cookies</strong> to see HTTP cookies</li>
+                <li><strong>Application Tab</strong> → <strong>Storage</strong> → <strong>Local Storage</strong> to see consent preferences</li>
+            </ul>
+        </div>
+        
+        <div class="demo-content">
+            <h2>Current Consent Status</h2>
+            <div class="status-panel">
+                <div class="status-card essential" id="essential-status">
+                    <h3>Essential Cookies</h3>
+                    <p>Always Active</p>
+                </div>
+                <div class="status-card" id="analytics-status">
+                    <h3>Analytics Cookies</h3>
+                    <p>Loading...</p>
+                </div>
+                <div class="status-card" id="marketing-status">
+                    <h3>Marketing Cookies</h3>
+                    <p>Loading...</p>
+                </div>
+                <div class="status-card" id="preferences-status">
+                    <h3>Preference Cookies</h3>
+                    <p>Loading...</p>
+                </div>
+            </div>
+            
+            <div class="demo-actions">
+                <button id="show-consent-btn" class="btn">Show Consent Dialog</button>
+                <button id="reset-consent-btn" class="btn btn-outline">Reset All Data</button>
+                <button id="withdraw-consent-btn" class="btn btn-danger">Withdraw Consent</button>
+            </div>
+        </div>
+        
+        <div class="data-display">
+            <h2>Stored Cookie Data</h2>
+            <p>This table shows the cookies that would be stored based on your consent preferences:</p>
+            
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Cookie Name</th>
+                        <th>Category</th>
+                        <th>Value</th>
+                        <th>Expires</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody id="cookie-data">
+                    <tr>
+                        <td>session_id</td>
+                        <td>Essential</td>
+                        <td><span class="cookie-value">sess_abc123xyz</span></td>
+                        <td>Session</td>
+                        <td><span style="color: green;">Always Active</span></td>
+                    </tr>
+                    <tr>
+                        <td>user_consent</td>
+                        <td>Essential</td>
+                        <td><span class="cookie-value">{"essential":true,"analytics":false,...}</span></td>
+                        <td>1 year</td>
+                        <td><span style="color: green;">Always Active</span></td>
+                    </tr>
+                    <tr>
+                        <td>_ga</td>
+                        <td>Analytics</td>
+                        <td><span class="cookie-value">GA1.2.123456789.1234567890</span></td>
+                        <td>2 years</td>
+                        <td id="ga-status"><span style="color: red;">Inactive</span></td>
+                    </tr>
+                    <tr>
+                        <td>_gid</td>
+                        <td>Analytics</td>
+                        <td><span class="cookie-value">GA1.2.123456789.1234567891</span></td>
+                        <td>24 hours</td>
+                        <td id="gid-status"><span style="color: red;">Inactive</span></td>
+                    </tr>
+                    <tr>
+                        <td>_fbp</td>
+                        <td>Marketing</td>
+                        <td><span class="cookie-value">fb.1.123456789.1234567890</span></td>
+                        <td>3 months</td>
+                        <td id="fbp-status"><span style="color: red;">Inactive</span></td>
+                    </tr>
+                    <tr>
+                        <td>NID</td>
+                        <td>Marketing</td>
+                        <td><span class="cookie-value">1234567890abcdef</span></td>
+                        <td>6 months</td>
+                        <td id="nid-status"><span style="color: red;">Inactive</span></td>
+                    </tr>
+                    <tr>
+                        <td>user_theme</td>
+                        <td>Preferences</td>
+                        <td><span class="cookie-value">dark</span></td>
+                        <td>1 year</td>
+                        <td id="theme-status"><span style="color: red;">Inactive</span></td>
+                    </tr>
+                    <tr>
+                        <td>user_language</td>
+                        <td>Preferences</td>
+                        <td><span class="cookie-value">en-US</span></td>
+                        <td>1 year</td>
+                        <td id="language-status"><span style="color: red;">Inactive</span></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Consent Container -->
+    <div id="consent-container">
+        <div class="consent-header">
+            <h3>Cookie Preferences</h3>
+            <button id="close-all-btn" class="close-btn">&times;</button>
+        </div>
+        
+        <div class="progress-container">
+            <div class="progress-bar">
+                <div id="consent-progress" class="progress-fill"></div>
+            </div>
+            <div id="progress-text" class="progress-text">Step 1 of 2</div>
+        </div>
+        
+        <!-- Disclaimer Panel -->
+        <div id="disclaimer-panel" class="consent-panel">
+            <h3>We Value Your Privacy</h3>
+            <p>We use cookies and similar technologies to help personalize content, tailor and measure ads, and provide a better experience.</p>
+            <p>You can change your preferences at any time by clicking "Cookie Preferences" in the footer.</p>
+            <div class="consent-actions">
+                <button id="disclaimer-ok-btn" class="btn">Customize Preferences</button>
+            </div>
+        </div>
+        
+        <!-- Cookie Panel -->
+        <div id="cookie-panel" class="consent-panel">
+            <h3>Manage Your Cookie Preferences</h3>
+            <p>Select your preferred cookie settings below. You can change these settings at any time.</p>
+            
+            <div class="cookie-categories">
+                <!-- Essential Cookies -->
+                <div class="cookie-category">
+                    <div class="category-header">
+                        <h4><span class="category-icon">🔒</span> Essential Cookies</h4>
+                        <span class="category-status">Always Active</span>
+                    </div>
+                    <div class="category-content">
+                        <p class="category-description">These cookies are necessary for the website to function and cannot be switched off.</p>
+                        <div class="toggle-container">
+                            <span class="toggle-label">Required</span>
+                            <label class="toggle-switch">
+                                <input type="checkbox" checked disabled>
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Analytics Cookies -->
+                <div class="cookie-category">
+                    <div class="category-header" id="analytics-header">
+                        <h4><span class="category-icon">📊</span> Analytics Cookies</h4>
+                        <span class="category-status">Inactive</span>
+                    </div>
+                    <div class="category-content">
+                        <p class="category-description">These cookies allow us to count visits and traffic sources to measure and improve site performance.</p>
+                        <div class="toggle-container">
+                            <span class="toggle-label">Allow Analytics Cookies</span>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="analytics-cookies">
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Marketing Cookies -->
+                <div class="cookie-category">
+                    <div class="category-header" id="marketing-header">
+                        <h4><span class="category-icon">📢</span> Marketing Cookies</h4>
+                        <span class="category-status">Inactive</span>
+                    </div>
+                    <div class="category-content">
+                        <p class="category-description">These cookies may be set through our site by our advertising partners to build a profile of your interests.</p>
+                        <div class="toggle-container">
+                            <span class="toggle-label">Allow Marketing Cookies</span>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="marketing-cookies">
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Preference Cookies -->
+                <div class="cookie-category">
+                    <div class="category-header" id="preferences-header">
+                        <h4><span class="category-icon">⚙️</span> Preference Cookies</h4>
+                        <span class="category-status">Inactive</span>
+                    </div>
+                    <div class="category-content">
+                        <p class="category-description">These cookies enable the website to provide enhanced functionality and personalization.</p>
+                        <div class="toggle-container">
+                            <span class="toggle-label">Allow Preference Cookies</span>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="preferences-cookies">
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="consent-actions">
+                <button id="reject-cookies-btn" class="btn btn-outline">Reject All</button>
+                <button id="save-options-btn" class="btn">Save Preferences</button>
+                <button id="accept-cookies-btn" class="btn btn-success">Accept All</button>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>Cookie Consent with Data Display | <a href="#" id="update-preferences-link">Update Preferences</a></p>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // DOM Elements
+            const consentContainer = document.getElementById('consent-container');
+            const progressBar = document.getElementById('consent-progress');
+            const progressText = document.getElementById('progress-text');
+            const disclaimerPanel = document.getElementById('disclaimer-panel');
+            const cookiePanel = document.getElementById('cookie-panel');
+            const showConsentBtn = document.getElementById('show-consent-btn');
+            const resetConsentBtn = document.getElementById('reset-consent-btn');
+            const withdrawConsentBtn = document.getElementById('withdraw-consent-btn');
+            const statusCards = {
+                analytics: document.getElementById('analytics-status'),
+                marketing: document.getElementById('marketing-status'),
+                preferences: document.getElementById('preferences-status')
+            };
+
+            // Cookie status elements
+            const cookieStatusElements = {
+                ga: document.getElementById('ga-status'),
+                gid: document.getElementById('gid-status'),
+                fbp: document.getElementById('fbp-status'),
+                nid: document.getElementById('nid-status'),
+                theme: document.getElementById('theme-status'),
+                language: document.getElementById('language-status')
+            };
+
+            // Initialize the page
+            function initializePage() {
+                updateStatusDisplay();
+                updateCookieDisplay();
+                
+                // Check if user has already given consent
+                const consentData = getConsentData();
+                
+                // If consent already given, don't show the consent container initially
+                if (consentData && consentData.consentGiven) {
+                    consentContainer.classList.remove('show');
+                } else {
+                    // Show the consent container after a delay
+                    setTimeout(() => {
+                        consentContainer.classList.add('show');
+                    }, 1000);
+                    
+                    // If disclaimer already accepted, show cookie panel directly
+                    if (localStorage.getItem('eggvyDisclaimerAccepted')) {
+                        disclaimerPanel.classList.remove('active');
+                        cookiePanel.classList.add('active');
+                        updateProgress(2);
+                    } else {
+                        disclaimerPanel.classList.add('active');
+                        updateProgress(1);
+                    }
+                }
+                
+                // Set up category toggles
+                document.querySelectorAll('.category-header').forEach(header => {
+                    header.addEventListener('click', function() {
+                        const content = this.nextElementSibling;
+                        content.classList.toggle('active');
+                    });
+                });
+            }
+
+            // Get consent data from localStorage
+            function getConsentData() {
+                const data = localStorage.getItem('eggvyConsentData');
+                return data ? JSON.parse(data) : null;
+            }
+
+            // Save consent data to localStorage and set cookies
+            function saveConsentData(consentPreferences) {
+                const consentData = {
+                    ...consentPreferences,
+                    timestamp: new Date().toISOString(),
+                    consentGiven: true,
+                    version: '1.0'
+                };
+                
+                // Store in localStorage
+                localStorage.setItem('eggvyConsentData', JSON.stringify(consentData));
+                
+                // Set consent cookie (essential - always set)
+                setCookie('user_consent', JSON.stringify(consentData), 365);
+                
+                // Set analytics cookies if consented
+                if (consentPreferences.analytics) {
+                    setCookie('_ga', 'GA1.2.' + generateRandomId() + '.' + generateRandomId(), 730);
+                    setCookie('_gid', 'GA1.2.' + generateRandomId() + '.' + generateRandomId(), 1);
+                } else {
+                    // Remove analytics cookies if not consented
+                    deleteCookie('_ga');
+                    deleteCookie('_gid');
+                }
+                
+                // Set marketing cookies if consented
+                if (consentPreferences.marketing) {
+                    setCookie('_fbp', 'fb.1.' + Date.now() + '.' + generateRandomId(), 90);
+                    setCookie('NID', generateRandomId(16), 180);
+                } else {
+                    // Remove marketing cookies if not consented
+                    deleteCookie('_fbp');
+                    deleteCookie('NID');
+                }
+                
+                // Set preference cookies if consented
+                if (consentPreferences.preferences) {
+                    setCookie('user_theme', 'light', 365);
+                    setCookie('user_language', 'en-US', 365);
+                } else {
+                    // Remove preference cookies if not consented
+                    deleteCookie('user_theme');
+                    deleteCookie('user_language');
+                }
+                
+                // Always set essential session cookie
+                setCookie('session_id', 'sess_' + generateRandomId(9), 0); // Session cookie
+            }
+
+            // Helper function to set a cookie
+            function setCookie(name, value, days) {
+                let expires = "";
+                if (days) {
+                    const date = new Date();
+                    date.setTime(date.getTime() + (days * 24 * 60 * 60 * 1000));
+                    expires = "; expires=" + date.toUTCString();
+                }
+                document.cookie = name + "=" + (value || "") + expires + "; path=/; SameSite=Lax";
+            }
+
+            // Helper function to delete a cookie
+            function deleteCookie(name) {
+                document.cookie = name + '=; expires=Thu, 01 Jan 1970 00:00:01 GMT; path=/;';
+            }
+
+            // Helper function to generate random ID
+            function generateRandomId(length = 9) {
+                return Math.random().toString(36).substring(2, 2 + length);
+            }
+
+            // Update progress
+            function updateProgress(step) {
+                const percentage = (step / 2) * 100;
+                progressBar.style.width = `${percentage}%`;
+                progressText.textContent = `Step ${step} of 2`;
+            }
+            
+            // Update status display
+            function updateStatusDisplay() {
+                const consentData = getConsentData();
+                
+                if (consentData) {
+                    statusCards.analytics.querySelector('p').textContent = consentData.analytics ? 'Enabled' : 'Disabled';
+                    statusCards.analytics.className = `status-card ${consentData.analytics ? 'true' : 'false'}`;
+                    
+                    statusCards.marketing.querySelector('p').textContent = consentData.marketing ? 'Enabled' : 'Disabled';
+                    statusCards.marketing.className = `status-card ${consentData.marketing ? 'true' : 'false'}`;
+                    
+                    statusCards.preferences.querySelector('p').textContent = consentData.preferences ? 'Enabled' : 'Disabled';
+                    statusCards.preferences.className = `status-card ${consentData.preferences ? 'true' : 'false'}`;
+                } else {
+                    statusCards.analytics.querySelector('p').textContent = 'Disabled';
+                    statusCards.analytics.className = 'status-card false';
+                    
+                    statusCards.marketing.querySelector('p').textContent = 'Disabled';
+                    statusCards.marketing.className = 'status-card false';
+                    
+                    statusCards.preferences.querySelector('p').textContent = 'Disabled';
+                    statusCards.preferences.className = 'status-card false';
+                }
+            }
+            
+            // Update cookie display table
+            function updateCookieDisplay() {
+                const consentData = getConsentData();
+                
+                // Update status in the table
+                if (consentData) {
+                    cookieStatusElements.ga.innerHTML = consentData.analytics ? 
+                        '<span style="color: green;">Active</span>' : '<span style="color: red;">Inactive</span>';
+                    cookieStatusElements.gid.innerHTML = consentData.analytics ? 
+                        '<span style="color: green;">Active</span>' : '<span style="color: red;">Inactive</span>';
+                    cookieStatusElements.fbp.innerHTML = consentData.marketing ? 
+                        '<span style="color: green;">Active</span>' : '<span style="color: red;">Inactive</span>';
+                    cookieStatusElements.nid.innerHTML = consentData.marketing ? 
+                        '<span style="color: green;">Active</span>' : '<span style="color: red;">Inactive</span>';
+                    cookieStatusElements.theme.innerHTML = consentData.preferences ? 
+                        '<span style="color: green;">Active</span>' : '<span style="color: red;">Inactive</span>';
+                    cookieStatusElements.language.innerHTML = consentData.preferences ? 
+                        '<span style="color: green;">Active</span>' : '<span style="color: red;">Inactive</span>';
+                } else {
+                    // Default to inactive
+                    Object.values(cookieStatusElements).forEach(el => {
+                        el.innerHTML = '<span style="color: red;">Inactive</span>';
+                    });
+                }
+            }
+            
+            // Function to close consent container
+            function closeConsentContainer() {
+                consentContainer.classList.remove('show');
+                updateStatusDisplay();
+                updateCookieDisplay();
+            }
+            
+            // Function to open consent container for preferences update
+            function openPreferencesUpdate() {
+                // Always show the cookie panel when updating preferences
+                disclaimerPanel.classList.remove('active');
+                cookiePanel.classList.add('active');
+                updateProgress(2);
+                
+                // Load current preferences
+                const consentData = getConsentData();
+                if (consentData) {
+                    document.getElementById('analytics-cookies').checked = consentData.analytics;
+                    document.getElementById('marketing-cookies').checked = consentData.marketing;
+                    document.getElementById('preferences-cookies').checked = consentData.preferences;
+                    
+                    // Update category status labels
+                    document.querySelector('#analytics-header .category-status').textContent = 
+                        consentData.analytics ? 'Active' : 'Inactive';
+                    document.querySelector('#marketing-header .category-status').textContent = 
+                        consentData.marketing ? 'Active' : 'Inactive';
+                    document.querySelector('#preferences-header .category-status').textContent = 
+                        consentData.preferences ? 'Active' : 'Inactive';
+                }
+                
+                // Show the consent container
+                consentContainer.classList.add('show');
+            }
+            
+            // Show consent dialog
+            showConsentBtn.addEventListener('click', function() {
+                openPreferencesUpdate();
+            });
+            
+            // Reset consent and all data
+            resetConsentBtn.addEventListener('click', function() {
+                // Clear localStorage
+                localStorage.removeItem('eggvyConsentData');
+                localStorage.removeItem('eggvyDisclaimerAccepted');
+                localStorage.removeItem('eggvyCookiesAccepted');
+                localStorage.removeItem('eggvyAnalyticsCookies');
+                localStorage.removeItem('eggvyMarketingCookies');
+                localStorage.removeItem('eggvyPreferencesCookies');
+                
+                // Delete all cookies
+                deleteCookie('user_consent');
+                deleteCookie('_ga');
+                deleteCookie('_gid');
+                deleteCookie('_fbp');
+                deleteCookie('NID');
+                deleteCookie('user_theme');
+                deleteCookie('user_language');
+                deleteCookie('session_id');
+                
+                updateStatusDisplay();
+                updateCookieDisplay();
+                alert('All consent preferences and stored data have been reset.');
+            });
+            
+            // Withdraw consent
+            withdrawConsentBtn.addEventListener('click', function() {
+                // Set all non-essential cookies to false
+                saveConsentData({
+                    essential: true,
+                    analytics: false,
+                    marketing: false,
+                    preferences: false
+                });
+                
+                updateStatusDisplay();
+                updateCookieDisplay();
+                alert('Your consent has been withdrawn. Non-essential tracking has been disabled.');
+            });
+            
+            // Close button functionality
+            document.getElementById('close-all-btn').addEventListener('click', function() {
+                closeConsentContainer();
+            });
+            
+            // Disclaimer OK button
+            document.getElementById('disclaimer-ok-btn').addEventListener('click', function() {
+                // Store acceptance in localStorage
+                localStorage.setItem('eggvyDisclaimerAccepted', 'true');
+                
+                // Hide disclaimer and show cookie panel
+                disclaimerPanel.classList.remove('active');
+                cookiePanel.classList.add('active');
+                updateProgress(2);
+            });
+            
+            // Cookie Accept All button
+            document.getElementById('accept-cookies-btn').addEventListener('click', function() {
+                // Store cookie acceptance and set cookies
+                saveConsentData({
+                    essential: true,
+                    analytics: true,
+                    marketing: true,
+                    preferences: true
+                });
+                
+                // Close the consent container
+                closeConsentContainer();
+            });
+            
+            // Cookie Reject All button
+            document.getElementById('reject-cookies-btn').addEventListener('click', function() {
+                // Store cookie rejection and remove non-essential cookies
+                saveConsentData({
+                    essential: true,
+                    analytics: false,
+                    marketing: false,
+                    preferences: false
+                });
+                
+                // Close the consent container
+                closeConsentContainer();
+            });
+            
+            // Save cookie options
+            document.getElementById('save-options-btn').addEventListener('click', function() {
+                const analyticsChecked = document.getElementById('analytics-cookies').checked;
+                const marketingChecked = document.getElementById('marketing-cookies').checked;
+                const preferencesChecked = document.getElementById('preferences-cookies').checked;
+                
+                // Store preferences and set/remove cookies accordingly
+                saveConsentData({
+                    essential: true,
+                    analytics: analyticsChecked,
+                    marketing: marketingChecked,
+                    preferences: preferencesChecked
+                });
+                
+                // Close the consent container
+                closeConsentContainer();
+            });
+            
+            // Update preferences link in footer
+            document.getElementById('update-preferences-link').addEventListener('click', function(e) {
+
+e.preventDefault();
+openPreferencesUpdate();
+});
+
+// Update category status when toggles change
+document.getElementById('analytics-cookies').addEventListener('change', function() {
+document.querySelector('#analytics-header .category-status').textContent = 
+this.checked ? 'Active' : 'Inactive';
+});
+
+document.getElementById('marketing-cookies').addEventListener('change', function() {
+document.querySelector('#marketing-header .category-status').textContent = 
+this.checked ? 'Active' : 'Inactive';
+});
+
+document.getElementById('preferences-cookies').addEventListener('change', function() {
+document.querySelector('#preferences-header .category-status').textContent = 
+this.checked ? 'Active' : 'Inactive';
+});
+
+// Close consent when clicking outside (optional)
+document.addEventListener('click', function(e) {
+if (consentContainer.classList.contains('show') && 
+!consentContainer.contains(e.target) && 
+e.target !== showConsentBtn) {
+closeConsentContainer();
+}
+});
+
+// Initialize the page
+initializePage();
+
+// Function to simulate cookie reading (for demo purposes)
+function readCookies() {
+const cookies = document.cookie.split(';');
+const cookieData = {};
+cookies.forEach(cookie => {
+const [name, value] = cookie.split('=').map(c => c.trim());
+cookieData[name] = value;
+});
+return cookieData;
+}
+
+// Display current cookies in console for debugging
+console.log('Current cookies:', readCookies());
+console.log('Local Storage consent data:', getConsentData());
+});
+
+
+</script>
+
+</body>
+</html>
